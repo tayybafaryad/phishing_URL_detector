@@ -4,3 +4,16 @@ __pycache__/
 .env
 .streamlit/secrets.toml
 
+
+# Local environment and dataset
+.venv312/
+dataset_reference/
+app_backup_before_v5.py
+
+# Old and backup models
+phishing_detector_model.pkl
+phishing_detector_model_backup.pkl
+phishing_detector_model_v2.pkl
+phishing_detector_model_v3.pkl
+phishing_detector_model_v5.pkl
+phishing_detector_model_v5_domain_safe.pkl
