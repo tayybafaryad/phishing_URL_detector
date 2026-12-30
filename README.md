@@ -11,7 +11,7 @@
 
 Try the deployed application:
 
-**https://phishingwebsitedetector-tayyba.streamlit.app**
+**https://phishingwebsitedetector-superior.streamlit.app/**
 
 ## 📌 Project Overview
 
