@@ -1,4 +1,4 @@
-﻿# 🛡️ Phishing URL Detector
+# 🛡️ Phishing URL Detector
 
 **An AI-Powered Machine Learning Web Application for Detecting Phishing URLs**
 
@@ -17,18 +17,20 @@ Try the deployed application:
 
 Phishing URL Detector is a Machine Learning-based web application developed using Python and Streamlit to identify potentially malicious and legitimate website URLs.
 
-The system uses a trained Random Forest classification model and URL feature extraction techniques to analyze website characteristics and generate predictions.
+The system uses a trained Random Forest classification model and PhiUSIIL-based URL feature extraction techniques to analyze website characteristics and generate predictions.
 
-The project aims to help users recognize potentially dangerous websites and improve awareness of phishing threats.
+The project aims to help users recognize potentially dangerous URLs and improve awareness of phishing threats.
 
 ## ✨ Key Features
 
 - **Single URL Detection:** Analyze individual website URLs.
 - **Bulk URL Detection:** Upload CSV files to analyze multiple URLs.
 - **Machine Learning Classification:** Uses a trained Random Forest model.
-- **URL Feature Extraction:** Extracts website-related features for classification.
+- **URL Feature Extraction:** Extracts relevant website and URL characteristics.
 - **Phishing Probability:** Displays the estimated phishing probability.
+- **Google Sheets Logging:** Centrally records URL checks, predictions, probabilities, and errors.
 - **Detection History:** Maintains previously checked URLs.
+- **Error Handling:** Handles URL analysis and CSV processing errors.
 - **Interactive Dashboard:** User-friendly Streamlit interface.
 
 ## 🧠 Machine Learning Model
@@ -45,7 +47,7 @@ Model performance should be evaluated using independent test data and real-world
 
 ## 🛠️ Technologies Used
 
-- Python
+- Python 3.12
 - Streamlit
 - Scikit-learn
 - Pandas
@@ -55,6 +57,8 @@ Model performance should be evaluated using independent test data and real-world
 - TLDExtract
 - Requests
 - Pillow
+- Google Apps Script
+- Google Sheets
 
 ## 📂 Project Structure
 
@@ -79,7 +83,7 @@ phishing_website_detector/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/phishing-website-detector/phishing_website_detector.git
+git clone https://github.com/tayybafaryad/phishing_website_detector.git
 ```
 
 ### 2. Navigate to the project directory
@@ -112,13 +116,43 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+## 📊 Google Sheets Integration
+
+The application integrates Google Sheets with Google Apps Script to maintain centralized records of URL analysis.
+
+The logging system records:
+
+- Date and time
+- Submitted URL
+- Prediction (Phishing / Legitimate)
+- Phishing probability
+- Processing status
+- Error details, when applicable
+
+### Configuration
+
+Google Sheets logging requires a deployed Google Apps Script Web App.
+
+Configure the following secrets in your local `.streamlit/secrets.toml` file:
+
+```toml
+[google_sheets]
+web_app_url = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"
+secret_token = "YOUR_SECRET_TOKEN"
+```
+
+For Streamlit Cloud deployment, add the same configuration through the application's Secrets settings.
+
+**Security Note:** Never upload `secrets.toml` or expose your secret token publicly. Keep the secret token consistent between the Streamlit application and Google Apps Script.
+
 ## 🔍 How It Works
 
 1. The user enters a website URL or uploads a CSV file.
 2. The system extracts relevant URL and website features.
 3. The trained Random Forest model processes the extracted features.
-4. The model classifies the URL as Phishing or Legitimate.
+4. The application classifies the URL as Phishing or Legitimate.
 5. The application displays the prediction and estimated phishing probability.
+6. URL analysis results and errors are logged to Google Sheets.
 
 ## ⚠️ Limitations
 
