@@ -1,4 +1,4 @@
-# 🛡️ Phishing Website Detector
+﻿# 🛡️ Phishing URL Detector
 
 **An AI-Powered Machine Learning Web Application for Detecting Phishing URLs**
 
@@ -15,7 +15,7 @@ Try the deployed application:
 
 ## 📌 Project Overview
 
-Phishing Website Detector is a Machine Learning-based web application developed using Python and Streamlit to identify potentially malicious and legitimate website URLs.
+Phishing URL Detector is a Machine Learning-based web application developed using Python and Streamlit to identify potentially malicious and legitimate website URLs.
 
 The system uses a trained Random Forest classification model and URL feature extraction techniques to analyze website characteristics and generate predictions.
 

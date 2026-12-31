@@ -1,4 +1,4 @@
-import os
+﻿import os
 from datetime import datetime
 import requests
 
@@ -19,7 +19,7 @@ page_icon = (
 )
 
 st.set_page_config(
-    page_title="Phishing Website Detector",
+    page_title="Phishing URL Detector",
     page_icon=page_icon,
     layout="wide"
 )
@@ -110,7 +110,7 @@ with col1:
 with col2:
     st.markdown("""
     <div class="hero">
-        <h1>Phishing Website Detector</h1>
+        <h1>Phishing URL Detector</h1>
         <p>Check a URL using Machine Learning and find out whether it is safe or phishing.</p>
     </div>
     """, unsafe_allow_html=True)
