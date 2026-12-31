@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+import requests
 
 import joblib
 import pandas as pd
@@ -7,6 +8,7 @@ import streamlit as st
 from PIL import Image
 from features import extract_features
 from url_features_v5 import extract_url_features
+from phiusiil_features import extract_phiusiil_features
 
 logo_path = "logo.png"
 
@@ -22,6 +24,39 @@ st.set_page_config(
     layout="wide"
 )
 
+# ---------- Google Sheets Logging ----------
+
+def save_to_google_sheet(
+    url,
+    prediction="",
+    probability="",
+    status="Success",
+    error=""
+):
+    try:
+        config = st.secrets["google_sheets"]
+
+        response = requests.post(
+            config["web_app_url"],
+            json={
+                "token": config["secret_token"],
+                "url": url,
+                "prediction": prediction,
+                "probability": probability,
+                "status": status,
+                "error": error
+            },
+            timeout=15
+        )
+
+        response.raise_for_status()
+        result = response.json()
+
+        if result.get("status") != "success":
+            st.warning("Google Sheets record could not be saved.")
+
+    except Exception as e:
+        st.warning(f"Google Sheets logging failed: {e}")
 
 # ---------- Styling ----------
 st.markdown("""
@@ -84,7 +119,7 @@ with col2:
 # ---------- Load Model ----------
 @st.cache_resource
 def load_model():
-    model_path = "phishing_detector_model_v5_compressed.pkl"
+    model_path = "phishing_detector_model.pkl"
 
     if os.path.exists(model_path):
         return joblib.load(model_path)
@@ -100,16 +135,18 @@ DEMO_MODE = bundle is None
 def predict(url: str):
 
     if not DEMO_MODE:
-        extracted_features = extract_url_features(url)
+        extracted_features = extract_phiusiil_features(url)
         feats = pd.DataFrame([extracted_features])
 
         X = feats.reindex(columns=bundle["feature_columns"])
 
+        processed = bundle["preprocessor"].transform(X)
         model = bundle["model"]
         classes = list(bundle["classes"])
+        
         phishing_index = classes.index(0)
 
-        prob = float(model.predict_proba(X)[0][phishing_index])
+        prob = float(model.predict_proba(processed)[0][phishing_index])
         is_phishing = prob >= 0.5
 
     else:
@@ -233,9 +270,25 @@ with tab1:
 
                 with st.spinner("Analysing website..."):
 
-                    is_ph, prob, feats = predict(url.strip())
+                    try:
+                        is_ph, prob, feats = predict(url.strip())
+                    except RuntimeError as e:
+                        save_to_google_sheet(
+                         url=url.strip(),
+                          status="Error",
+                           error=str(e)
+                           )
+                        st.error(f"Unable to analyze this URL: {e}")
+                        st.stop()
 
                 show_result(prob)
+
+                save_to_google_sheet(
+                    url=url.strip(),
+                    prediction="Phishing" if is_ph else "Legitimate",
+                    probability=round(prob * 100, 1),
+                    status="Success"
+                  )
 
                 st.session_state.history.append({
                     "Time": datetime.now().strftime("%H:%M:%S"),
@@ -292,8 +345,13 @@ with tab2:
 
                     try:
 
-                        is_ph, prob, _ = predict(u)
-
+                        is_ph, prob, _ = predict(u)  
+                        save_to_google_sheet( 
+                            url=u,
+                            prediction="Phishing" if is_ph else "Legitimate",
+                            probability=round(prob * 100, 1),
+                            status="Success"
+                        )
                         rows.append({
                             "url": u,
                             "result": (
@@ -302,7 +360,12 @@ with tab2:
                             "phishing_probability_%": round(prob * 100, 1)
                         })
 
-                    except Exception:
+                    except Exception as e:
+                        save_to_google_sheet(
+                              url=u,
+                              status="Error",
+                              error=str(e)
+                            )
 
                         rows.append({
                             "url": u,
