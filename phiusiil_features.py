@@ -105,6 +105,8 @@ def extract_phiusiil_features(url):
 
     f["Title"] = "0"
 
+    webpage_status = "Available"
+
     try:
         response = requests.get(
             url,
@@ -216,31 +218,18 @@ def extract_phiusiil_features(url):
 
     except requests.HTTPError as e:
         status = e.response.status_code if e.response is not None else "Unknown"
+        webpage_status = f"HTTP {status}: Webpage unavailable"
 
-        if status == 403:
-            raise RuntimeError(
-                "Access forbidden (HTTP 403). Website blocked the request."
-            ) from e
-
-        elif status == 404:
-            raise RuntimeError(
-                "Page not found (HTTP 404). The requested URL does not exist."
-            ) from e
-
-        else:
-            raise RuntimeError(
-                f"HTTP error {status}: Unable to retrieve webpage."
-            ) from e
-
-    except requests.Timeout as e:
-        raise RuntimeError(
-            "Request timed out. Website took too long to respond."
-        ) from e
+    except requests.Timeout:
+        webpage_status = "Timeout: Website did not respond in time"
 
     except requests.RequestException as e:
-        raise RuntimeError(
-            "Unable to connect to website. Please check your internet connection."
-        ) from e
+        webpage_status = f"Connection failed: {e}"
+
+    except RuntimeError as e:
+        webpage_status = str(e)
+
+    f["_webpage_status"] = webpage_status
 
     unavailable = [
         "URLSimilarityIndex",
@@ -254,3 +243,5 @@ def extract_phiusiil_features(url):
         f[col] = float("nan")
 
     return f
+
+

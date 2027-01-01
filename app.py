@@ -61,60 +61,126 @@ def save_to_google_sheet(
 # ---------- Styling ----------
 st.markdown("""
 <style>
-.hero {
-    padding: 1.5rem 1.8rem;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #1f6feb 0%, #6f42c1 100%);
-    color: white;
-    margin-bottom: 1rem;
+.stApp {
+    background: #0b1120;
+    color: #e5e7eb;
 }
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1200px;
+}
+
+.hero {
+    padding: 2rem;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #101f3d, #172554, #312e81);
+    border: 1px solid #263b68;
+    color: white;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+}
+
 .hero h1 {
     margin: 0;
-    font-size: 2rem;
+    font-size: 2.4rem;
+    font-weight: 750;
+    letter-spacing: -1px;
 }
+
 .hero p {
-    margin: .3rem 0 0 0;
-    opacity: .9;
+    margin-top: .6rem;
+    color: #bfdbfe;
+    font-size: 1rem;
 }
+
 .result-box {
-    padding: 1.2rem 1.4rem;
-    border-radius: 12px;
-    margin-top: .8rem;
-    font-size: 1.15rem;
+    padding: 1.3rem 1.5rem;
+    border-radius: 14px;
+    margin-top: 1rem;
+    font-size: 1.1rem;
+    font-weight: 500;
 }
+
 .safe {
-    background: #12361f;
-    border: 1px solid #2ea043;
+    background: #082f2b;
+    border: 1px solid #10b981;
+    color: #a7f3d0;
 }
+
 .danger {
-    background: #3d1418;
-    border: 1px solid #f85149;
+    background: #3b111d;
+    border: 1px solid #ef4444;
+    color: #fecaca;
 }
+
 .warn {
-    background: #3b2f10;
-    border: 1px solid #d29922;
+    background: #422006;
+    border: 1px solid #f59e0b;
+    color: #fde68a;
 }
+
+div[data-testid="stTextInput"] input {
+    background: #111c30;
+    color: white;
+    border: 1px solid #334b70;
+    border-radius: 10px;
+    padding: 0.75rem;
+}
+
+.stButton > button {
+    border-radius: 10px;
+    border: 1px solid #2563eb;
+    background: #1d4ed8;
+    color: white;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.stButton > button:hover {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: white;
+}
+
+.stTabs [data-baseweb="tab"] {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.stTabs [aria-selected="true"] {
+    color: #60a5fa;
+}
+
+div[data-testid="stMetric"] {
+    background: #111c30;
+    border: 1px solid #263b68;
+    padding: 1rem;
+    border-radius: 12px;
+}
+
+section[data-testid="stSidebar"] {
+    background: #0f172a;
+    border-right: 1px solid #263b68;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-
 # ---------- Hero Section ----------
-col1, col2 = st.columns([1, 10], vertical_alignment="center")
-
-with col1:
-    if os.path.exists(logo_path):
-        st.image(logo_path, width=75)
-    else:
-        st.write("🛡️")
-
-with col2:
-    st.markdown("""
-    <div class="hero">
-        <h1>Phishing URL Detector</h1>
-        <p>Check a URL using Machine Learning and find out whether it is safe or phishing.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
+st.markdown("""
+<div class="hero">
+    <div style="font-size: 2.5rem; margin-bottom: 10px;">🛡️</div>
+    <h1>Phishing URL Detector</h1>
+    <p>
+        Advanced Machine Learning Based URL Security Analysis
+    </p>
+    <p style="font-size: 0.9rem; color: #93c5fd;">
+        Detect suspicious links • Identify phishing threats • Browse safely
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
 # ---------- Load Model ----------
 @st.cache_resource
@@ -131,19 +197,26 @@ bundle = load_model()
 DEMO_MODE = bundle is None
 
 
+
 # ---------- Prediction Function ----------
 def predict(url: str):
 
     if not DEMO_MODE:
         extracted_features = extract_phiusiil_features(url)
+
+        webpage_status = extracted_features.pop(
+            "_webpage_status", "Available"
+        )
+
         feats = pd.DataFrame([extracted_features])
+        feats.attrs["webpage_status"] = webpage_status
 
         X = feats.reindex(columns=bundle["feature_columns"])
 
         processed = bundle["preprocessor"].transform(X)
         model = bundle["model"]
         classes = list(bundle["classes"])
-        
+
         phishing_index = classes.index(0)
 
         prob = float(model.predict_proba(processed)[0][phishing_index])
@@ -169,6 +242,8 @@ def predict(url: str):
     return is_phishing, prob, feats
 
 
+
+
 # ---------- Show Result ----------
 def show_result(prob: float):
 
@@ -178,8 +253,10 @@ def show_result(prob: float):
 
         st.markdown(
             f'<div class="result-box danger">'
-            f'⚠️ This website is classified as <b>Phishing</b>. '
-            f'Phishing probability: <b>{pct}%</b></div>',
+            f'<div style="font-size:1.5rem;">🚨 Phishing Detected</div>'
+            f'<div style="margin-top:8px;">This URL appears suspicious.</div>'
+            f'<div style="margin-top:8px;">Phishing Probability: <b>{pct}%</b></div>'
+            f'</div>',
             unsafe_allow_html=True
         )
 
@@ -187,8 +264,10 @@ def show_result(prob: float):
 
         st.markdown(
             f'<div class="result-box safe">'
-            f'✅ This website is classified as <b>Legitimate</b>. '
-            f'Phishing probability: <b>{pct}%</b></div>',
+            f'<div style="font-size:1.5rem;">✅ No Phishing Detected</div>'
+            f'<div style="margin-top:8px;">This URL appears legitimate.</div>'
+            f'<div style="margin-top:8px;">Phishing Probability: <b>{pct}%</b></div>'
+            f'</div>',
             unsafe_allow_html=True
         )
 
@@ -198,12 +277,19 @@ def show_result(prob: float):
 # ---------- Sidebar ----------
 with st.sidebar:
 
-    st.header("ℹ️ Project Info")
-
-    st.write("**Phishing Website Detection**")
-    st.write("Superior University, Lahore")
+    st.markdown("## 🛡️ Phishing URL Detector")
+    st.caption("Cybersecurity Analysis System")
 
     st.divider()
+
+    st.markdown("### 📌 Project Information")
+    st.write("**University:** Superior University")
+    st.write("**Location:** Lahore, Pakistan")
+    st.write("**Model:** Random Forest Classifier")
+
+    st.divider()
+
+    st.markdown("### ⚙️ Model Status")
 
     if DEMO_MODE:
         st.warning(
@@ -216,9 +302,9 @@ with st.sidebar:
     st.divider()
 
     st.caption(
-        "The system analyses URL features and attempts to retrieve webpage information."
+        "This system analyses URL features and attempts to retrieve webpage information."
     )
-
+    st.caption("Stay Safe Online • Think Before You Click")
 
 # ---------- History ----------
 if "history" not in st.session_state:
@@ -227,25 +313,32 @@ if "history" not in st.session_state:
 
 # ---------- Tabs ----------
 tab1, tab2, tab3, tab4 = st.tabs([
-    "🔍 URL Check",
-    "📂 Bulk Check (CSV)",
-    "🕘 History",
-    "📖 About"
+    "🔍 URL Scanner",
+    "📁 Bulk Analysis",
+    "📊 Scan History",
+    "ℹ️ About Project"
 ])
 
 
 # ---------- Tab 1: URL Check ----------
 with tab1:
 
+    st.markdown("### 🔎 Scan a Website URL")
+    st.caption("Enter a website link below to analyse its phishing risk.")
+
     url = st.text_input(
-        "Enter a URL",
-        placeholder="https://example.com/login"
+        "Website URL",
+        placeholder="https://example.com/login",
+        label_visibility="collapsed"
     )
 
     c1, c2 = st.columns([1, 5])
 
-    check = c1.button("Check", type="primary")
-
+    check = c1.button(
+        "🛡️ Analyse URL",
+        type="primary",
+        use_container_width=True
+    )
     st.caption("Try an example:")
 
     ex1, ex2 = st.columns(2)
@@ -278,8 +371,21 @@ with tab1:
                           status="Error",
                            error=str(e)
                            )
-                        st.error(f"Unable to analyze this URL: {e}")
+                        st.markdown(
+    f'<div class="result-box warn">⚠️ Unable to analyze this URL: {e}</div>',
+    unsafe_allow_html=True
+)
                         st.stop()
+
+                website_status = feats.attrs.get(
+                    "webpage_status", "Available"
+                )
+
+                if website_status != "Available":
+                    st.warning(
+                        f"Website could not be fetched: {website_status}. "
+                        "Prediction is based on available URL features."
+                    )
 
                 show_result(prob)
 
@@ -429,26 +535,49 @@ with tab3:
 # ---------- Tab 4: About ----------
 with tab4:
 
-    st.subheader("How does this system work?")
+    st.markdown("### 🛡️ About Phishing URL Detector")
 
-    st.markdown("""
-    1. The user enters a website URL.
-    2. The system extracts 19 URL-based features.
-    3. The extracted features are processed by the trained machine learning pipeline.
-    4. A trained Random Forest model analyses the URL features.
-    5. The system predicts whether the website is phishing or legitimate.
-    6. The result is displayed with a phishing probability percentage.
-    """)
+    st.write(
+        "Phishing URL Detector is a machine learning based "
+        "cybersecurity application designed to identify potentially "
+        "malicious and legitimate website URLs."
+    )
 
-    st.subheader("Technologies")
+    st.divider()
+
+    st.markdown("### ⚙️ How It Works")
+
+    steps = [
+        ("01", "URL Input", "User enters a website URL."),
+        ("02", "Feature Extraction", "The system extracts URL and webpage features."),
+        ("03", "Data Processing", "Extracted features are processed through the trained pipeline."),
+        ("04", "Machine Learning", "Random Forest model analyses the URL."),
+        ("05", "Prediction", "The system displays the phishing probability and classification.")
+    ]
+
+    for number, title, description in steps:
+        with st.container(border=True):
+            st.markdown(f"**{number}  |  {title}**")
+            st.caption(description)
+
+    st.divider()
+
+    st.markdown("### 💻 Technologies Used")
 
     st.markdown("""
     - Python
     - Pandas
     - Scikit-learn
-    - Random Forest
+    - Random Forest Classifier
     - Streamlit
     - BeautifulSoup
     - Joblib
     - GitHub
     """)
+
+    st.divider()
+
+    st.caption(
+        "Phishing URL Detector | Superior University, Lahore"
+    )
+    st.caption("Stay Safe Online • Think Before You Click")
