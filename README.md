@@ -15,9 +15,9 @@ Try the deployed application:
 
 ## 📌 Project Overview
 
-Phishing URL Detector is a Machine Learning-based web application developed using Python and Streamlit to identify potentially malicious and legitimate website URLs.
+Phishing URL Detector is a Machine Learning-based web application developed using Python and Streamlit to identify potentially phishing and legitimate website URLs.
 
-The system uses a trained Random Forest classification model and PhiUSIIL-based URL feature extraction techniques to analyze website characteristics and generate predictions.
+The system uses a trained Random Forest classification model and PhiUSIIL-based URL and webpage feature extraction techniques to analyze website characteristics and generate predictions.
 
 The project aims to help users recognize potentially dangerous URLs and improve awareness of phishing threats.
 
@@ -26,11 +26,11 @@ The project aims to help users recognize potentially dangerous URLs and improve 
 - **Single URL Detection:** Analyze individual website URLs.
 - **Bulk URL Detection:** Upload CSV files to analyze multiple URLs.
 - **Machine Learning Classification:** Uses a trained Random Forest model.
-- **URL Feature Extraction:** Extracts relevant website and URL characteristics.
+- **URL and Webpage Feature Extraction:** Extracts relevant URL, domain and webpage characteristics when accessible.
 - **Phishing Probability:** Displays the estimated phishing probability.
 - **Google Sheets Logging:** Centrally records URL checks, predictions, probabilities, and errors.
 - **Detection History:** Maintains previously checked URLs.
-- **Error Handling:** Handles URL analysis and CSV processing errors.
+- **Error Handling:** Handles inaccessible websites, URL analysis and CSV processing errors.
 - **Interactive Dashboard:** User-friendly Streamlit interface.
 
 ## 🧠 Machine Learning Model
@@ -38,12 +38,15 @@ The project aims to help users recognize potentially dangerous URLs and improve 
 | Component | Details |
 |---|---|
 | Algorithm | Random Forest Classifier |
-| Dataset | PhiUSIIL Phishing URL Dataset |
-| Feature Extraction | PhiUSIIL-based URL features |
-| Data Splitting | Domain-based train/test split |
+| Dataset | PhiUSIIL Phishing URL (Website) Dataset |
+| Dataset Size | 235,795 Records |
+| Dataset Columns | 56 |
+| Target Labels | 0 = Phishing, 1 = Legitimate |
+| Feature Extraction | PhiUSIIL-based URL and webpage features |
+| Data Splitting | Domain-aware train/test split |
 | Prediction Classes | Phishing / Legitimate |
 
-Model performance should be evaluated using independent test data and real-world URL testing. Dataset accuracy does not guarantee perfect real-world detection.
+Model performance is evaluated using accuracy, precision, recall, F1-score and a confusion matrix. Real-world URL testing is also important because dataset accuracy does not guarantee perfect real-world detection.
 
 ## 🛠️ Technologies Used
 
@@ -59,23 +62,29 @@ Model performance should be evaluated using independent test data and real-world
 - Pillow
 - Google Apps Script
 - Google Sheets
+- GitHub
+- Streamlit Community Cloud
 
 ## 📂 Project Structure
 
 ```text
-phishing_website_detector/
+phishing_URL_detector/
 │
 ├── app.py
 ├── features.py
 ├── phiusiil_features.py
+├── url_features_v5.py
 ├── phishing_detector_model.pkl
+├── phishing_detector_model_v5_compressed.pkl
 ├── logo.png
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
 │
-└── .streamlit/
-    └── config.toml
+├── .streamlit/
+│   └── config.toml
+│
+└── .devcontainer/
 ```
 
 ## ⚙️ Installation and Setup
@@ -92,27 +101,27 @@ git clone https://github.com/tayybafaryad/phishing_website_detector.git
 cd phishing_website_detector
 ```
 
-### 3. Create a virtual environment
+### 3. Create a Python 3.12 virtual environment
 
-```bash
-python -m venv .venv
+```powershell
+py -3.12 -m venv .venv312
 ```
 
-### 4. Activate the environment (Windows)
+### 4. Activate the environment (Windows PowerShell)
 
-```bash
-.venv\Scripts\activate
+```powershell
+.\.venv312\Scripts\Activate.ps1
 ```
 
 ### 5. Install dependencies
 
-```bash
-pip install -r requirements.txt
+```powershell
+python -m pip install -r requirements.txt
 ```
 
 ### 6. Run the application
 
-```bash
+```powershell
 streamlit run app.py
 ```
 
@@ -141,25 +150,30 @@ web_app_url = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"
 secret_token = "YOUR_SECRET_TOKEN"
 ```
 
-For Streamlit Cloud deployment, add the same configuration through the application's Secrets settings.
+For Streamlit Community Cloud deployment, add the same configuration through the application's Secrets settings.
 
 **Security Note:** Never upload `secrets.toml` or expose your secret token publicly. Keep the secret token consistent between the Streamlit application and Google Apps Script.
 
 ## 🔍 How It Works
 
 1. The user enters a website URL or uploads a CSV file.
-2. The system extracts relevant URL and website features.
-3. The trained Random Forest model processes the extracted features.
-4. The application classifies the URL as Phishing or Legitimate.
-5. The application displays the prediction and estimated phishing probability.
-6. URL analysis results and errors are logged to Google Sheets.
+2. The system extracts the required URL and webpage-related features.
+3. The saved preprocessing pipeline prepares the extracted features.
+4. The trained Random Forest model processes the features.
+5. The application classifies the URL as Phishing or Legitimate.
+6. The application displays the prediction and estimated phishing probability.
+7. URL analysis results and applicable errors are logged to Google Sheets.
+
+If a website cannot be accessed or the required webpage information cannot be collected reliably, the application may display an access or analysis error.
 
 ## ⚠️ Limitations
 
 - Predictions depend on patterns learned from the training dataset.
 - Newly developed phishing techniques may not always be detected.
-- Internet connectivity may affect website feature extraction.
-- Predictions should be treated as security indicators, not absolute guarantees.
+- Some websites block automated requests or require bot verification.
+- Internet connectivity may affect webpage feature extraction.
+- False-positive and false-negative predictions are possible.
+- A Legitimate prediction does not guarantee that a website is completely safe.
 
 ## 🚀 Future Enhancements
 
@@ -171,17 +185,21 @@ For Streamlit Cloud deployment, add the same configuration through the applicati
 
 ## 👥 Project Author & Team
 
-**Project Author:**
+**Project Author / Group Leader:**
 
 - Tayyba Faryad
 
 **Project Team Members:**
 
-- Mafia Shafique
-- Bisma Latif
 - Ayesha Qayyum
+- Bisma Latif
+- Mafia Shafique
 
 **Program:** Bachelor of Science in Information Technology (BSIT)
+
+**Section:** BSIT-6A
+
+**University:** Superior University, Lahore, Pakistan
 
 ## 📜 License
 
@@ -189,4 +207,4 @@ This project was developed for educational and academic purposes.
 
 ---
 
-**Developed with Python, Machine Learning, and Streamlit.**
+**Developed with Python, Machine Learning, and Streamlit.**S
